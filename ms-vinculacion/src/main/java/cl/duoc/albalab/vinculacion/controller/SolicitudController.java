@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,6 +35,12 @@ public class SolicitudController {
         return ResponseEntity.ok(service.listar().stream().map(SolicitudResponse::fromModel).toList());
     }
 
+    // Debe seguir siendo una ruta literal: "/mias" no es un id de "/{id}".
+    @GetMapping("/mias")
+    public ResponseEntity<List<SolicitudResponse>> mias(@RequestHeader("X-Usuario-Email") String email) {
+        return ResponseEntity.ok(service.listarDe(email).stream().map(SolicitudResponse::fromModel).toList());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<SolicitudResponse> obtener(@PathVariable Long id) {
         return ResponseEntity.ok(SolicitudResponse.fromModel(service.obtenerPorId(id)));
@@ -45,8 +52,9 @@ public class SolicitudController {
     }
 
     @PostMapping
-    public ResponseEntity<SolicitudResponse> crear(@Valid @RequestBody SolicitudRequest req) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(SolicitudResponse.fromModel(service.crear(req)));
+    public ResponseEntity<SolicitudResponse> crear(@Valid @RequestBody SolicitudRequest req,
+                                                   @RequestHeader(value = "X-Usuario-Email", required = false) String email) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(SolicitudResponse.fromModel(service.crear(req, email)));
     }
 
     @PutMapping("/{id}")

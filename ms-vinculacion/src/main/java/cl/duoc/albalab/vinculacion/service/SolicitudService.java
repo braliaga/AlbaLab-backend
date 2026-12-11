@@ -29,6 +29,10 @@ public class SolicitudService {
         return solicitudRepository.findAllByOrderByIdDesc();
     }
 
+    public List<Solicitud> listarDe(String usuarioEmail) {
+        return solicitudRepository.findByUsuarioEmailOrderByIdDesc(usuarioEmail);
+    }
+
     public Solicitud obtenerPorId(Long id) {
         return solicitudRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("La solicitud " + id + " no existe"));
@@ -40,12 +44,13 @@ public class SolicitudService {
 
     // Regla de negocio: se exige al menos un medio de contacto (correo o teléfono).
     @Transactional
-    public Solicitud crear(SolicitudRequest req) {
+    public Solicitud crear(SolicitudRequest req, String usuarioEmail) {
         if (vacio(req.telefono()) && vacio(req.correo())) {
             throw new BadRequestException("Indica al menos un medio de contacto: teléfono o correo");
         }
         Solicitud nueva = req.toModel();
         nueva.setEstado(EstadoSolicitud.RECIBIDA);
+        nueva.setUsuarioEmail(usuarioEmail);
         Solicitud guardada = solicitudRepository.save(nueva);
         registrarHistorial(guardada.getId(), null, EstadoSolicitud.RECIBIDA, "Solicitud recibida desde la app");
         return guardada;

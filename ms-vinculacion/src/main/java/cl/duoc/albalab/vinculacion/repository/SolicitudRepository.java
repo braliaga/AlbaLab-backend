@@ -8,4 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
     List<Solicitud> findAllByOrderByIdDesc();
+
+    List<Solicitud> findByUsuarioEmailOrderByIdDesc(String usuarioEmail);
 }
