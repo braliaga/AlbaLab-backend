@@ -58,6 +58,9 @@ public class Solicitud {
     // Ruta de la foto en el teléfono que envió la solicitud (la imagen no viaja al servidor).
     private String fotoPath;
 
+    // Quién la envió, si iba con sesión (lo repone el gateway desde el JWT); null si fue un visitante.
+    private String usuarioEmail;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoSolicitud estado;

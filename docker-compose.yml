@@ -47,15 +47,29 @@ services:
       - "9092:9092"
     depends_on: *depende-de-mysql
 
+  # Servidor SMTP de pruebas: recibe los códigos de recuperación. Bandeja web en http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    container_name: albalab-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   ms-auth:
     build: ./ms-auth
     container_name: albalab-ms-auth
     environment:
       <<: *entorno-comun
+      SPRING_MAIL_HOST: "mailpit"
+      SPRING_MAIL_PORT: "1025"
       SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/bd_auth?createDatabaseIfNotExist=true"
     ports:
       - "9093:9093"
-    depends_on: *depende-de-mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
 
   api-gateway:
     build: ./api-gateway
