@@ -51,7 +51,7 @@ class SolicitudServiceTest {
             return s;
         });
 
-        Solicitud creada = service.crear(Datos.request("912345678", ""));
+        Solicitud creada = service.crear(Datos.request("912345678", ""), null);
 
         assertEquals(EstadoSolicitud.RECIBIDA, creada.getEstado());
         ArgumentCaptor<HistorialSolicitud> h = ArgumentCaptor.forClass(HistorialSolicitud.class);
@@ -62,7 +62,7 @@ class SolicitudServiceTest {
 
     @Test
     void crearSinTelefonoNiCorreoLanzaBadRequest() {
-        assertThrows(BadRequestException.class, () -> service.crear(Datos.request("", " ")));
+        assertThrows(BadRequestException.class, () -> service.crear(Datos.request("", " "), null));
         verify(repo, never()).save(any());
     }
 
@@ -156,5 +156,22 @@ class SolicitudServiceTest {
     void estadosFinales() {
         assertTrue(EstadoSolicitud.DESCARTADO.esFinal());
         assertFalse(EstadoSolicitud.CONTACTADO.esFinal());
+    }
+
+    @Test
+    void crearGuardaElUsuarioEmailQueLlegaDelHeader() {
+        when(repo.save(any(Solicitud.class))).thenAnswer(i -> i.getArgument(0));
+
+        Solicitud creada = service.crear(Datos.request("912345678", ""), "ana@albalab.cl");
+
+        assertEquals("ana@albalab.cl", creada.getUsuarioEmail());
+    }
+
+    @Test
+    void listarDeFiltraPorUsuarioEmail() {
+        Solicitud s = Datos.solicitud(1L, EstadoSolicitud.RECIBIDA);
+        when(repo.findByUsuarioEmailOrderByIdDesc("ana@albalab.cl")).thenReturn(List.of(s));
+
+        assertEquals(List.of(s), service.listarDe("ana@albalab.cl"));
     }
 }

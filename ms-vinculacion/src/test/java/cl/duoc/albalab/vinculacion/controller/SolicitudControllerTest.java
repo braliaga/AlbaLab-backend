@@ -48,7 +48,7 @@ class SolicitudControllerTest {
 
     @Test
     void crearDevuelve201ConEstadoRecibida() throws Exception {
-        when(service.crear(any())).thenReturn(Datos.solicitud(1L, EstadoSolicitud.RECIBIDA));
+        when(service.crear(any(), any())).thenReturn(Datos.solicitud(1L, EstadoSolicitud.RECIBIDA));
 
         mockMvc.perform(post("/solicitudes").contentType(MediaType.APPLICATION_JSON).content(VALIDA))
                 .andExpect(status().isCreated())
@@ -116,5 +116,29 @@ class SolicitudControllerTest {
         mockMvc.perform(delete("/solicitudes/1")).andExpect(status().isNoContent());
 
         verify(service).eliminar(1L);
+    }
+
+    @Test
+    void miasFiltraPorElHeaderDelGateway() throws Exception {
+        when(service.listarDe("ana@albalab.cl")).thenReturn(List.of(Datos.solicitud(5L, EstadoSolicitud.RECIBIDA)));
+
+        mockMvc.perform(get("/solicitudes/mias").header("X-Usuario-Email", "ana@albalab.cl"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(5));
+    }
+
+    @Test
+    void miasSinHeaderDevuelve400() throws Exception {
+        mockMvc.perform(get("/solicitudes/mias")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void crearConHeaderPasaElCorreoAlServicio() throws Exception {
+        when(service.crear(any(), eq("ana@albalab.cl"))).thenReturn(Datos.solicitud(1L, EstadoSolicitud.RECIBIDA));
+
+        mockMvc.perform(post("/solicitudes").header("X-Usuario-Email", "ana@albalab.cl")
+                        .contentType(MediaType.APPLICATION_JSON).content(VALIDA))
+                .andExpect(status().isCreated());
+        verify(service).crear(any(), eq("ana@albalab.cl"));
     }
 }
