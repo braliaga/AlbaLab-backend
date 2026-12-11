@@ -198,7 +198,7 @@ cd api-gateway && ./mvnw test       # 3 pruebas (reglas por rol y propagación d
 
 ## Trabajo colaborativo
 
-- **Tablero Trello:** <<LINK TRELLO>>
+- **Tablero Trello:** <https://trello.com/b/K9yI3OXp/albalab-app-movil>
 - **Repositorio del backend:** <https://github.com/braliaga/AlbaLab-backend> · **App Android:** <https://github.com/braliaga/AlbaLab>
 - **Ramas y PR:** una rama por funcionalidad (`a/microservicios`, `a/roles-y-cuentas`) integrada a `main` con Pull Request (`git log --merges --oneline`).
 - **Commits por persona:** `git shortlog -sne --all`.
